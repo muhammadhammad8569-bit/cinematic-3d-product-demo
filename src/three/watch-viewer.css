@@ -1,0 +1,248 @@
+.aura-watch-viewer {
+  --aura-studio-ink: #f8efe4;
+  --aura-studio-muted: #d5bbac;
+  --aura-studio-line: #bba39a38;
+  position: relative;
+  min-width: 0;
+  color: var(--aura-studio-ink);
+  border: 1px solid var(--aura-studio-line);
+  background: #251318;
+}
+
+.aura-watch-stage {
+  isolation: isolate;
+  position: relative;
+  height: clamp(21rem, 40vw, 32.5rem);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #57323a 0%, #331b24 48%, #241218 100%);
+}
+
+.aura-watch-stage::before,
+.aura-watch-stage::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  border: 1px solid #ead3bd12;
+  border-radius: 50%;
+  width: min(63%, 23rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  content: '';
+}
+
+.aura-watch-stage::after {
+  width: min(81%, 29rem);
+  border-color: #ead3bd0c;
+}
+
+.aura-watch-poster,
+.aura-watch-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 300ms ease;
+}
+
+.aura-watch-poster {
+  z-index: 1;
+  object-fit: cover;
+  opacity: 0.76;
+  pointer-events: none;
+}
+
+.aura-watch-canvas {
+  z-index: 2;
+  opacity: 0;
+  touch-action: pan-y;
+}
+
+.aura-watch-viewer[data-status='ready'] .aura-watch-poster {
+  opacity: 0;
+}
+
+.aura-watch-viewer[data-status='ready'] .aura-watch-canvas {
+  opacity: 1;
+  cursor: grab;
+}
+
+.aura-watch-viewer .aura-watch-stage[data-dragging] .aura-watch-canvas {
+  cursor: grabbing;
+}
+
+.aura-watch-viewer :is(button, canvas):focus-visible {
+  outline: 2px solid #f2d19d;
+  outline-offset: -2px;
+}
+
+.aura-watch-viewer button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.aura-watch-viewer button:disabled {
+  color: var(--aura-studio-muted);
+  cursor: wait;
+}
+
+.aura-watch-zoom {
+  display: grid;
+  position: absolute;
+  z-index: 3;
+  top: 1rem;
+  right: 1rem;
+  border: 1px solid var(--aura-studio-line);
+  background: #28161bde;
+}
+
+.aura-watch-zoom button {
+  min-width: 3.35rem;
+  min-height: 2.6rem;
+  padding-inline: 0.65rem;
+  background: transparent;
+  transition: background 180ms ease;
+}
+
+.aura-watch-zoom button + button {
+  border-top: 1px solid var(--aura-studio-line);
+}
+
+.aura-watch-zoom .aura-watch-zoom-step {
+  font-size: 1.23rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.aura-watch-instruction {
+  position: absolute;
+  z-index: 3;
+  bottom: 1.05rem;
+  left: 1.05rem;
+  padding: 0.42rem 0.66rem;
+  background: #28161bdb;
+  border: 1px solid var(--aura-studio-line);
+  color: var(--aura-studio-ink);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+.aura-watch-controls {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding-inline: 0.64rem;
+  column-gap: 0.6rem;
+  border-top: 1px solid var(--aura-studio-line);
+}
+
+.aura-watch-controls:empty {
+  display: none;
+}
+
+.aura-watch-finishes,
+.aura-watch-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.aura-watch-controls button {
+  display: inline-flex;
+  position: relative;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.15rem;
+  padding: 0.35rem 0.66rem;
+  color: var(--aura-studio-muted);
+  white-space: nowrap;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.aura-watch-controls button[aria-pressed='true'] {
+  color: var(--aura-studio-ink);
+}
+
+.aura-watch-controls button[aria-pressed='true']::after {
+  position: absolute;
+  right: 0.66rem;
+  bottom: 0;
+  left: 0.66rem;
+  height: 1px;
+  background: #d9ad83;
+  content: '';
+}
+
+.aura-watch-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid #fff7;
+  border-radius: 50%;
+}
+
+.aura-watch-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .aura-watch-viewer button:hover {
+    background: #f1d7bd15;
+    color: var(--aura-studio-ink);
+  }
+}
+
+@media (max-width: 540px) {
+  .aura-watch-stage {
+    height: clamp(19rem, 90vw, 24rem);
+  }
+
+  .aura-watch-controls {
+    padding-inline: 0.55rem;
+  }
+
+  .aura-watch-finishes,
+  .aura-watch-views {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .aura-watch-finishes + .aura-watch-views {
+    border-top: 1px solid var(--aura-studio-line);
+  }
+
+  .aura-watch-controls button {
+    flex: 1 0 auto;
+    padding-inline: 0.28rem;
+    min-height: 2.75rem;
+  }
+
+  .aura-watch-zoom {
+    top: 0.63rem;
+    right: 0.63rem;
+  }
+
+  .aura-watch-instruction {
+    bottom: 0.63rem;
+    left: 0.63rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura-watch-viewer :is(button, canvas, img) {
+    transition: none;
+  }
+}
