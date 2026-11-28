@@ -4,6 +4,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css'
 import '@fontsource-variable/dm-sans/wght.css'
 import App from './App'
 import './styles.css'
+import './three/hero.css'
 import './film/film.css'
 
 const root = document.getElementById('root')

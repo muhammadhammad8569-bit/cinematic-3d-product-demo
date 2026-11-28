@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { EditionId } from '../catalog';
+import { buildWatchMovement } from './watchMovement';
 
 export type WatchFinish = EditionId;
 
@@ -156,7 +157,7 @@ function makeCrown(group: THREE.Group, material: WatchMaterials) {
   crest.rotation.y = Math.PI / 2;
 }
 
-function makeCase(group: THREE.Group, material: WatchMaterials) {
+function makeCase(group: THREE.Group, dial: THREE.Group, material: WatchMaterials) {
   const upperLug = addMesh(group, makeLugGeometry(), material.brushed, 0, 0, -0.25);
   const lowerLug = upperLug.clone();
   lowerLug.rotation.z = Math.PI;
@@ -170,15 +171,15 @@ function makeCase(group: THREE.Group, material: WatchMaterials) {
     [1.34, -0.23], [1.392, -0.191], [1.43, -0.131], [1.434, -0.108], [1.431, -0.086],
   ]), material.polished);
   addMesh(group, revolved([[1.417, 0.087], [1.435, 0.108], [1.437, 0.125], [1.421, 0.143]]), material.gasket);
-  addMesh(group, revolved([
+  addMesh(dial, revolved([
     [1.41, 0.129], [1.443, 0.147], [1.443, 0.17], [1.435, 0.19], [1.37, 0.259],
     [1.322, 0.288], [1.239, 0.288], [1.205, 0.265], [1.201, 0.208],
   ]), material.polished);
-  addMesh(group, revolved([[1.205, 0.209], [1.207, 0.247], [1.223, 0.273], [1.237, 0.278]]), material.chamfer);
-  addMesh(group, disk(1.233, 0.064), material.dial, 0, 0, 0.197);
+  addMesh(dial, revolved([[1.205, 0.209], [1.207, 0.247], [1.223, 0.273], [1.237, 0.278]]), material.chamfer);
+  addMesh(dial, disk(1.233, 0.064), material.dial, 0, 0, 0.197);
 
   // The outer crystal and bezel edge remain legible from a shallow viewing angle.
-  addMesh(group, revolved([[1.225, 0.279], [1.22, 0.318], [1.204, 0.339], [1.183, 0.351]]), material.crystal);
+  addMesh(dial, revolved([[1.225, 0.279], [1.22, 0.318], [1.204, 0.339], [1.183, 0.351]]), material.crystal);
 
   const caseback = addMesh(group, revolved([
     [0, -0.338], [0.97, -0.338], [1.025, -0.335], [1.055, -0.319],
@@ -265,9 +266,11 @@ function makeFacetedHand(length: number, width: number, tail: number) {
 
 function makeHands(group: THREE.Group, material: WatchMaterials) {
   const hour = new THREE.Mesh(makeFacetedHand(0.69, 0.073, 0.14), [material.polished, material.chamfer]);
+  hour.name = 'Hour hand';
   hour.rotation.z = -((10 + 8 / 60) / 12) * 2 * Math.PI;
   hour.position.z = 0.294;
   const minute = new THREE.Mesh(makeFacetedHand(0.923, 0.052, 0.17), [material.polished, material.chamfer]);
+  minute.name = 'Minute hand';
   minute.rotation.z = -(8 / 60) * 2 * Math.PI;
   minute.position.z = 0.339;
 
@@ -281,7 +284,7 @@ function makeHands(group: THREE.Group, material: WatchMaterials) {
   addMesh(group, disk(0.094, 0.036, 32), material.chamfer, 0, 0, 0.333);
   addMesh(group, disk(0.066, 0.034, 32), material.polished, 0, 0, 0.382);
   addMesh(group, disk(0.033, 0.013, 32), material.chamfer, 0, 0, 0.404);
-  return second;
+  return { hour, minute, second };
 }
 
 const braceletRadiusY = 3.43;
@@ -355,16 +358,43 @@ function makeBracelet(group: THREE.Group, material: WatchMaterials) {
   engraving.rotation.y = Math.PI;
 }
 
-export function buildWatch(initialFinish: WatchFinish) {
+export function buildWatch(initialFinish: WatchFinish, options: { showMovement?: boolean } = {}) {
   const group = new THREE.Group();
   group.name = 'Aura watch';
   const material = createMaterials();
+  const dial = options.showMovement ? new THREE.Group() : group;
+  const movement = options.showMovement ? buildWatchMovement() : undefined;
+  if (movement) {
+    dial.name = 'Dial assembly';
+    group.add(dial, movement.group);
+    addMesh(dial, disk(1.227, 0.041), material.brushed, 0, 0, 0.152);
+  }
   makeBracelet(group, material);
-  makeCase(group, material);
-  makeDial(group, material);
-  const secondHand = makeHands(group, material);
-  const crystal = addMesh(group, revolved([[1.22, 0.348], [1.115, 0.384], [0.76, 0.411], [0.38, 0.422], [0, 0.427]]), material.crystal);
+  makeCase(group, dial, material);
+  makeDial(dial, material);
+  const hands = makeHands(dial, material);
+  const crystal = addMesh(dial, revolved([[1.22, 0.348], [1.115, 0.384], [0.76, 0.411], [0.38, 0.422], [0, 0.427]]), material.crystal);
   crystal.renderOrder = 2;
+
+  function setTime(date: Date, smooth: boolean) {
+    const seconds = date.getSeconds() + (smooth ? date.getMilliseconds() / 1000 : 0);
+    const minutes = date.getMinutes() + seconds / 60;
+    const hours = date.getHours() % 12 + minutes / 60;
+    hands.hour.rotation.z = -hours * Math.PI / 6;
+    hands.minute.rotation.z = -minutes * Math.PI / 30;
+    hands.second.rotation.z = -seconds * Math.PI / 30;
+  }
+
+  function setMovement(open: number, time: number, animate: boolean) {
+    if (!movement) return;
+    const amount = THREE.MathUtils.clamp(open, 0, 1);
+    const lift = THREE.MathUtils.smoothstep(amount, 0, 0.37);
+    const slide = THREE.MathUtils.smoothstep(amount, 0.12, 1);
+    dial.position.set(-1.78 * slide, 0.42 * slide, 0.59 * lift + 0.75 * slide);
+    dial.rotation.set(0.12 * slide, -0.83 * slide, -0.09 * slide);
+    movement.group.visible = amount > 0.012;
+    if (movement.group.visible) movement.setTime(time, animate);
+  }
 
   function setFinish(finish: WatchFinish) {
     const colors = finishes[finish];
@@ -387,8 +417,9 @@ export function buildWatch(initialFinish: WatchFinish) {
     material.dial.map?.dispose();
     material.logo.map?.dispose();
     Object.values(material).forEach((item) => item.dispose());
+    movement?.disposeMaterial();
   }
 
   setFinish(initialFinish);
-  return { group, secondHand, setFinish, dispose };
+  return { group, secondHand: hands.second, setFinish, setTime, setMovement, dispose };
 }

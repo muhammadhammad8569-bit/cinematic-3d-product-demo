@@ -4,6 +4,7 @@ import { editions, getRoute, watchPath } from './catalog'
 import type { Edition, EditionId, Route } from './catalog'
 import { Enquiry } from './Enquiry'
 import type { EnquiryRequest } from './Enquiry'
+import HeroWatch from './three/HeroWatch'
 
 const WatchViewer = lazy(() => import('./three/WatchViewer'))
 const Film = lazy(() => import('./film/Film'))
@@ -101,11 +102,16 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
 function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
+      <picture className="hero-plate" aria-hidden="true">
+        <source media="(max-width: 700px)" srcSet="/assets/solstice-stage-mobile.webp" />
+        <img src="/assets/solstice-stage.webp" width="1672" height="941" loading="lazy" decoding="async" alt="" />
+      </picture>
       <picture className="hero-media">
         <source media="(max-width: 700px)" srcSet="/assets/solstice-hero-mobile.webp" />
         <img src="/assets/solstice-hero.webp" width="1672" height="941" fetchPriority="high" decoding="async" alt="" />
       </picture>
       <div className="hero-shade" />
+      <HeroWatch />
       <div className="frame hero-content">
         <p className="eyebrow hero-eyebrow"><span />The Aura collection</p>
         <h1 id="hero-title">Time, in its<br /><em>element.</em></h1>

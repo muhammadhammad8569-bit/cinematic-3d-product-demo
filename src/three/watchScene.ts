@@ -4,7 +4,7 @@ import type { WatchFinish } from './watchMesh';
 
 export type { WatchFinish } from './watchMesh';
 
-function createStudio(renderer: THREE.WebGLRenderer) {
+function createStudio(renderer: THREE.WebGLRenderer, heroLighting = false) {
   const studio = new THREE.Scene();
   studio.background = new THREE.Color('#302b31');
 
@@ -27,6 +27,7 @@ function createStudio(renderer: THREE.WebGLRenderer) {
     softbox(4.2, 5.1, [-3.1, 3.8, -5], '#ece8eb', 2.3),
     softbox(3.1, 5.3, [4.1, -2.4, -4.1], '#ffcc9e', 2.3),
   ];
+  if (heroLighting) panels.push(softbox(5.4, 3.9, [0.5, 1.5, 7], '#fff0d9', 0.68));
 
   const generator = new THREE.PMREMGenerator(renderer);
   try {
@@ -40,7 +41,11 @@ function createStudio(renderer: THREE.WebGLRenderer) {
   }
 }
 
-export function createWatchScene(canvas: HTMLCanvasElement, finish: WatchFinish) {
+export function createWatchScene(
+  canvas: HTMLCanvasElement,
+  finish: WatchFinish,
+  options: { showMovement?: boolean } = {},
+) {
   const renderer = new THREE.WebGLRenderer({
     canvas, alpha: true, antialias: true, powerPreference: 'high-performance',
   });
@@ -50,7 +55,7 @@ export function createWatchScene(canvas: HTMLCanvasElement, finish: WatchFinish)
   renderer.setClearColor(0x000000, 0);
 
   try {
-    const environment = createStudio(renderer);
+    const environment = createStudio(renderer, options.showMovement);
     const scene = new THREE.Scene();
     scene.environment = environment.texture;
     const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 80);
@@ -66,7 +71,7 @@ export function createWatchScene(canvas: HTMLCanvasElement, finish: WatchFinish)
     const ambient = new THREE.HemisphereLight('#f7efe2', '#655e70', 0.55);
     scene.add(keyLight, fillLight, rearLight, ambient);
 
-    const model = buildWatch(finish);
+    const model = buildWatch(finish, options);
     const watch = model.group;
     watch.rotation.set(0.12, -0.24, 0);
     scene.add(watch);
@@ -76,7 +81,8 @@ export function createWatchScene(canvas: HTMLCanvasElement, finish: WatchFinish)
       const height = Math.max(1, canvas.clientHeight);
       const desktop = width >= 730;
       const deviceRatio = window.devicePixelRatio || 1;
-      renderer.setPixelRatio(Math.min(deviceRatio, desktop ? 1.65 : 1.5, Math.sqrt(1900000 / (width * height))));
+      const pixelBudget = options.showMovement ? 1_150_000 : 1_900_000;
+      renderer.setPixelRatio(Math.min(deviceRatio, desktop ? 1.65 : 1.5, Math.sqrt(pixelBudget / (width * height))));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -98,7 +104,7 @@ export function createWatchScene(canvas: HTMLCanvasElement, finish: WatchFinish)
     resize();
     return {
       scene, camera, renderer, watch, keyLight, fillLight, secondHand: model.secondHand,
-      setFinish: model.setFinish, resize, render, dispose,
+      setFinish: model.setFinish, setTime: model.setTime, setMovement: model.setMovement, resize, render, dispose,
     };
   } catch (error) {
     renderer.dispose();

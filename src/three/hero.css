@@ -1,0 +1,151 @@
+.hero-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+.hero-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 51%;
+}
+.hero-media { transition: opacity .42s ease; }
+.hero-caption { transition: opacity .25s ease; }
+.hero:has(.hero-watch[data-state="ready"]) .hero-media,
+.hero:has(.hero-watch[data-state="unavailable"][data-open]) .hero-media,
+.hero:has(.hero-watch[data-state="ready"]) .hero-caption { opacity: 0; }
+.hero:has(.hero-watch[data-state="unavailable"]) .hero-caption { opacity: 0; }
+.hero-content { position: relative; z-index: 3; pointer-events: none; }
+.hero-actions { width: fit-content; pointer-events: auto; }
+
+.hero-watch {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 0 auto;
+  width: 56%;
+  color: #faebd8;
+  pointer-events: none;
+}
+.hero-watch canvas, .hero-watch-fallback {
+  position: absolute;
+  inset: 0 0 4.5rem;
+  display: block;
+  width: 100%;
+  height: calc(100% - 4.5rem);
+}
+.hero-watch-fallback {
+  object-fit: contain;
+  padding: clamp(.4rem, 2vw, 2rem);
+  animation: hero-rise .45s var(--ease) both;
+}
+.hero-watch canvas {
+  opacity: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  transition: opacity .42s ease;
+}
+.hero-watch[data-state="ready"] canvas {
+  opacity: 1;
+  pointer-events: auto;
+}
+.hero-watch[data-dragging] canvas { cursor: grabbing; }
+.hero-watch canvas:focus-visible { outline: 1px solid #dbb291; outline-offset: -.45rem; }
+.hero-watch-controls {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 1.65rem;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: .15rem;
+  padding: .25rem;
+  max-width: calc(100% - 1rem);
+  color: #f1dec9;
+  background: #230e12ee;
+  border: 1px solid #a980645f;
+  animation: hero-rise .45s var(--ease) both;
+}
+.hero-watch-instructions {
+  padding-inline: .85rem;
+  white-space: nowrap;
+  color: #e4c6ad;
+  font-size: .875rem;
+}
+.hero-watch-controls button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  justify-content: center;
+  align-items: center;
+  padding: .4rem .7rem;
+  border: 1px solid transparent;
+  gap: .48rem;
+  color: inherit;
+  font-size: .875rem;
+  white-space: nowrap;
+  transition: background .2s, color .2s;
+}
+.hero-watch-controls .hero-watch-toggle {
+  background: #e9d5b9;
+  color: #341619;
+  font-weight: 650;
+}
+.hero-watch-controls .hero-watch-toggle:hover { background: #f9e8d0; }
+.hero-watch-controls .hero-watch-reset { background: transparent; }
+.hero-watch-reset:hover { background: #6b393b87; }
+.movement-mark {
+  width: .82rem;
+  height: .82rem;
+  position: relative;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.movement-mark::after {
+  content: '';
+  position: absolute;
+  inset: 25%;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.hero-watch-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .hero-plate img { object-position: 88% center; }
+  .hero-watch { width: 57%; }
+}
+@media (max-width: 700px) {
+  .hero { --hero-media-height: clamp(20rem, 100vw, 30rem); }
+  .hero .hero-content { margin-top: -.55rem; }
+  .hero .hero-media { height: var(--hero-media-height); }
+  .hero-plate {
+    height: var(--hero-media-height);
+    mask-image: linear-gradient(#000 0 70%, transparent 100%);
+  }
+  .hero-plate img { object-position: 50% 40%; }
+  .hero-watch {
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--hero-media-height);
+  }
+  .hero-watch canvas, .hero-watch-fallback { inset: 0 0 3.75rem; height: calc(100% - 3.75rem); }
+  .hero-watch-controls {
+    bottom: .95rem;
+    right: 50%;
+    translate: 50% 0;
+    width: max-content;
+    max-width: calc(100% - .85rem);
+  }
+  .hero-watch-instructions { padding-inline: .48rem; }
+  .hero-watch-controls button { padding-inline: .55rem; }
+}
+@media (max-width: 355px) {
+  .hero-watch-controls { column-gap: 0; }
+  .hero-watch-controls .movement-mark { display: none; }
+}
