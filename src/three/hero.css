@@ -161,16 +161,20 @@
     translate: 50% 0;
     width: max-content;
     max-width: calc(100% - .85rem);
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .hero-watch-controls button { padding-inline: .55rem; }
 }
-@media (min-width: 701px) and (max-width: 860px), (max-width: 430px) {
+@media (min-width: 701px) and (max-width: 860px), (max-width: 468px) {
   .hero-watch-wide-label { display: none; }
   .hero-watch-toggle-label { text-transform: capitalize; }
 }
-@media (max-width: 355px) {
-  .hero-watch-controls { column-gap: .1rem; padding: .2rem; }
-  .hero-watch-controls button { min-width: 2.5rem; padding-inline: .38rem; }
+@media (max-width: 380px) {
   .hero-watch-controls .movement-mark { display: none; }
   .hero-watch-toggle[aria-pressed='true'] .hero-watch-toggle-label { text-decoration: underline; text-underline-offset: .22em; }
+}
+@media (max-width: 355px) {
+  .hero-watch-controls { column-gap: .1rem; padding: .2rem; max-width: calc(100% - .5rem); }
+  .hero-watch-controls button { min-width: 2.375rem; padding-inline: .32rem; }
 }
