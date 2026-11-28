@@ -5,6 +5,7 @@ import type { Edition, EditionId, Route } from './catalog'
 import { Enquiry } from './Enquiry'
 import type { EnquiryRequest } from './Enquiry'
 import HeroWatch from './three/HeroWatch'
+import MovementStory from './MovementStory'
 
 const WatchViewer = lazy(() => import('./three/WatchViewer'))
 const Film = lazy(() => import('./film/Film'))
@@ -35,7 +36,7 @@ function Header({ route, openEnquiry }: { route: Route; openEnquiry: OpenEnquiry
         <Wordmark />
         <nav className="primary-nav" aria-label="Main navigation">
           <a href="/#collection">Collection</a>
-          <a href="/#craft">Craft</a>
+          <a href="/#craft">Movement</a>
           <a href="/film/" aria-current={route.kind === 'film' ? 'page' : undefined}>Film</a>
         </nav>
         <div className="header-actions">
@@ -49,7 +50,7 @@ function Header({ route, openEnquiry }: { route: Route; openEnquiry: OpenEnquiry
       </div>
       <nav className="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation" hidden={!expanded}>
         <a href="/#collection" onClick={() => setExpanded(false)}>Collection</a>
-        <a href="/#craft" onClick={() => setExpanded(false)}>Craft</a>
+        <a href="/#craft" onClick={() => setExpanded(false)}>Movement</a>
         <a href="/film/" aria-current={route.kind === 'film' ? 'page' : undefined}>Film</a>
       </nav>
     </header>
@@ -71,7 +72,7 @@ function Footer({ openEnquiry }: { openEnquiry: OpenEnquiry }) {
         <nav aria-label="Footer navigation">
           <a href="/#collection">Collection</a>
           <a href="/#studio">3D studio</a>
-          <a href="/#craft">Craft</a>
+          <a href="/#craft">Movement</a>
           <a href="/film/">Film</a>
           <button type="button" onClick={() => openEnquiry()}>Enquire</button>
         </nav>
@@ -101,7 +102,7 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
 
 function Hero() {
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section className="hero" id="live-watch" aria-labelledby="hero-title">
       <picture className="hero-plate" aria-hidden="true">
         <source media="(max-width: 700px)" srcSet="/assets/solstice-stage-mobile.webp" />
         <img src="/assets/solstice-stage.webp" width="1672" height="941" loading="lazy" decoding="async" alt="" />
@@ -115,7 +116,7 @@ function Hero() {
       <div className="frame hero-content">
         <p className="eyebrow hero-eyebrow"><span />The Aura collection</p>
         <h1 id="hero-title">Time, in its<br /><em>element.</em></h1>
-        <p className="hero-description">Three expressions of a single form, each shaped by the way it catches the light.</p>
+        <p className="hero-description">Turn the Solstice watch in the light. Open its case to see the movement that brings the dial to life.</p>
         <div className="hero-actions">
           <a className="button button-ivory" href="#collection">Explore the collection</a>
           <a className="hero-film" href="/film/"><PlayMark />Watch the film</a>
@@ -203,24 +204,6 @@ function Studio({ edition, fixedFinish = false }: { edition: Edition; fixedFinis
   )
 }
 
-function Craft() {
-  return (
-    <section className="craft section-paper" id="craft" aria-labelledby="craft-title">
-      <div className="frame craft-grid">
-        <div className="craft-image">
-          <img src="/assets/craft.webp" width="1200" height="900" alt="A macro view of a watch movement with fine gears and polished bridges" loading="lazy" decoding="async" />
-        </div>
-        <Reveal className="craft-copy">
-          <p className="eyebrow"><span />The design</p>
-          <h2 id="craft-title">In the <em>details.</em></h2>
-          <p>A fine radial brush draws the eye to the centre of the dial. A polished bevel catches the light at its edge. The bracelet tapers as it leaves the case, carrying the same rhythm onto the wrist.</p>
-          <a className="text-link" href="#studio">Inspect the watch</a>
-        </Reveal>
-      </div>
-    </section>
-  )
-}
-
 function Close({ openEnquiry }: { openEnquiry: OpenEnquiry }) {
   return (
     <section className="closing" aria-labelledby="closing-title">
@@ -228,8 +211,8 @@ function Close({ openEnquiry }: { openEnquiry: OpenEnquiry }) {
         <Reveal>
           <SectionMark />
           <h2 id="closing-title">Find your Aura.</h2>
-          <p>Ask about a finish or tell us what you’d like to explore.</p>
-          <button className="button button-ivory" type="button" onClick={() => openEnquiry()}>Make an enquiry</button>
+          <p>Prepare a draft about the finish or design detail you’d like to discuss.</p>
+          <button className="button button-ivory" type="button" onClick={() => openEnquiry()}>Prepare an enquiry</button>
         </Reveal>
       </div>
     </section>
@@ -241,8 +224,8 @@ function Home({ openEnquiry }: { openEnquiry: OpenEnquiry }) {
     <>
       <Hero />
       <Collection />
+      <MovementStory />
       <Studio edition={editions[0]} />
-      <Craft />
       <Close openEnquiry={openEnquiry} />
     </>
   )

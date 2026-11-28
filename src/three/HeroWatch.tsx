@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import type { mountHeroWatch } from './heroScene'
+import type { HeroNudge, mountHeroWatch } from './heroScene'
+
+const directions = [
+  { direction: 'left', label: 'Rotate left', mark: '↶' },
+  { direction: 'right', label: 'Rotate right', mark: '↷' },
+  { direction: 'up', label: 'Tilt up', mark: '↑' },
+  { direction: 'down', label: 'Tilt down', mark: '↓' },
+] satisfies { direction: HeroNudge; label: string; mark: string }[]
 
 export default function HeroWatch() {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -43,15 +50,26 @@ export default function HeroWatch() {
       />
       {state === 'ready' && (
         <div className="hero-watch-controls">
-          <span className="hero-watch-instructions" aria-hidden="true">Drag to rotate</span>
           <span className="hero-watch-sr" id="solstice-controls">
-            The hands show your local time. Drag or use the arrow keys to turn the watch. Press Home to reset its position.
+            The hands show your local time. Turn or tilt the watch with the buttons, the arrow keys, or by dragging.
+            Press Home to reset its position.
           </span>
-          <button className="hero-watch-toggle" type="button" onClick={toggleMovement} aria-pressed={open}>
+          <button className="hero-watch-toggle" type="button" onClick={toggleMovement} aria-pressed={open}
+            aria-label={open ? 'Close movement' : 'Open movement'}>
             <span className="movement-mark" aria-hidden="true" />
-            {open ? 'Close movement' : 'Open movement'}
+            <span className="hero-watch-toggle-label"><span className="hero-watch-wide-label">{open ? 'Close' : 'Open'}</span> movement</span>
           </button>
-          <button className="hero-watch-reset" type="button" onClick={() => control.current?.reset()}>Reset view</button>
+          <div className="hero-watch-directions" role="group" aria-label="Watch rotation">
+            {directions.map(({ direction, label, mark }) => (
+              <button className="hero-watch-nudge" key={direction} type="button" aria-label={label} title={label}
+                onClick={() => control.current?.nudge(direction)}>
+                <span aria-hidden="true">{mark}</span>
+              </button>
+            ))}
+          </div>
+          <button className="hero-watch-reset" type="button" aria-label="Reset view" onClick={() => control.current?.reset()}>
+            <span>Reset<span className="hero-watch-wide-label"> view</span></span>
+          </button>
         </div>
       )}
       {state === 'unavailable' && (

@@ -293,13 +293,13 @@ em { font-weight: 400; }
   align-items: center;
 }
 .studio-copy .eyebrow { color: var(--gold); margin-bottom: 1.1rem; }
-.studio-copy h2, .craft-copy h2 {
+.studio-copy h2 {
   font-size: clamp(3.75rem, 6.4vw, 6.5rem);
   line-height: .9;
   letter-spacing: -.01em;
 }
 .studio-copy h2 em { color: #d7a982; }
-.studio-copy p:not(.eyebrow), .craft-copy p:not(.eyebrow) {
+.studio-copy p:not(.eyebrow) {
   max-width: 24rem;
   margin: 1.35rem 0 1.85rem;
   line-height: 1.68;
@@ -337,13 +337,6 @@ em { font-weight: 400; }
 .studio-poster button, .studio-poster p { align-self: end; margin-bottom: 1.6rem; }
 .studio-poster button .play-mark { width: 1.35rem; height: 1.35rem; }
 .studio-poster p { padding: .75rem; }
-.craft { padding-block: clamp(4rem, 8.5vw, 8rem); }
-.craft-grid { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, .87fr); align-items: center; gap: clamp(2rem, 8vw, 8.5rem); }
-.craft-image { aspect-ratio: 1.14; overflow: hidden; background: #311318; }
-.craft-image img { height: 100%; object-fit: cover; object-position: 58% 51%; }
-.craft-copy .eyebrow { color: #7d4a37; margin-bottom: 1.1rem; }
-.craft-copy h2 em { color: #804738; }
-.craft-copy p:not(.eyebrow) { color: #574544; }
 .text-link {
   display: inline-flex;
   min-height: 2.75rem;
@@ -588,13 +581,11 @@ em { font-weight: 400; }
   .edition-info { flex-wrap: wrap; min-height: 5.1rem; gap: .4rem; }
   .edition-info p { font-size: .8125rem; }
   .edition-info h3 { font-size: 2.15rem; }
-  .studio-grid, .craft-grid, .detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .studio-grid, .detail-grid { grid-template-columns: minmax(0, 1fr); }
   .studio-copy h2 br { display: none; }
   .studio-copy h2 em { padding-left: .14em; }
-  .studio-copy p:not(.eyebrow), .craft-copy p:not(.eyebrow) { margin: .95rem 0 1.25rem; }
+  .studio-copy p:not(.eyebrow) { margin: .95rem 0 1.25rem; }
   .studio-poster { min-height: 23rem; height: min(95vw, 29rem); }
-  .craft-image { aspect-ratio: 1.13; }
-  .craft-copy { grid-row: 1; }
   .detail-photo { max-height: 37rem; }
   .detail-copy h1 { font-size: clamp(4.5rem, 13vw, 6.35rem); }
   .footer-main { flex-direction: column; align-items: flex-start; gap: 1rem; }

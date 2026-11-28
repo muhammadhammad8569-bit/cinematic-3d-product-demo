@@ -20,6 +20,7 @@
 .hero-actions { width: fit-content; pointer-events: auto; }
 
 .hero-watch {
+  --hero-watch-controls-space: 5.2rem;
   position: absolute;
   z-index: 2;
   inset: 0 0 0 auto;
@@ -29,10 +30,10 @@
 }
 .hero-watch canvas, .hero-watch-fallback {
   position: absolute;
-  inset: 0 0 4.5rem;
+  inset: 0 0 var(--hero-watch-controls-space);
   display: block;
   width: 100%;
-  height: calc(100% - 4.5rem);
+  height: calc(100% - var(--hero-watch-controls-space));
 }
 .hero-watch-fallback {
   object-fit: contain;
@@ -66,33 +67,52 @@
   border: 1px solid #a980645f;
   animation: hero-rise .45s var(--ease) both;
 }
-.hero-watch-instructions {
-  padding-inline: .85rem;
-  white-space: nowrap;
-  color: #e4c6ad;
-  font-size: .875rem;
-}
 .hero-watch-controls button {
   display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   justify-content: center;
   align-items: center;
   padding: .4rem .7rem;
   border: 1px solid transparent;
   gap: .48rem;
+  background: transparent;
   color: inherit;
   font-size: .875rem;
+  line-height: 1.15;
+  touch-action: manipulation;
   white-space: nowrap;
   transition: background .2s, color .2s;
 }
+.hero-watch-controls button:focus-visible {
+  outline: 2px solid #f1cc9f;
+  outline-offset: -3px;
+}
+.hero-watch-directions {
+  display: flex;
+  align-items: center;
+  border-inline: 1px solid #a980643b;
+}
+.hero-watch-directions .hero-watch-nudge {
+  padding: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 1.28rem;
+  line-height: 1;
+}
+.hero-watch-nudge span { display: block; }
 .hero-watch-controls .hero-watch-toggle {
   background: #e9d5b9;
   color: #341619;
   font-weight: 650;
 }
-.hero-watch-controls .hero-watch-toggle:hover { background: #f9e8d0; }
-.hero-watch-controls .hero-watch-reset { background: transparent; }
-.hero-watch-reset:hover { background: #6b393b87; }
+.hero-watch-controls .hero-watch-toggle:focus-visible { outline-color: #472126; }
+.hero-watch-controls .hero-watch-toggle[aria-pressed='true'] .movement-mark::after { background: currentColor; }
+.hero-watch-controls :is(.hero-watch-nudge, .hero-watch-reset):active { background: #6b393b87; }
+@media (hover: hover) {
+  .hero-watch-controls .hero-watch-toggle:hover { background: #f9e8d0; }
+  .hero-watch-controls :is(.hero-watch-nudge, .hero-watch-reset):hover { background: #6b393b87; }
+}
 .movement-mark {
   width: .82rem;
   height: .82rem;
@@ -130,11 +150,11 @@
   }
   .hero-plate img { object-position: 50% 40%; }
   .hero-watch {
+    --hero-watch-controls-space: 4.5rem;
     inset: 0 0 auto;
     width: 100%;
     height: var(--hero-media-height);
   }
-  .hero-watch canvas, .hero-watch-fallback { inset: 0 0 3.75rem; height: calc(100% - 3.75rem); }
   .hero-watch-controls {
     bottom: .95rem;
     right: 50%;
@@ -142,10 +162,15 @@
     width: max-content;
     max-width: calc(100% - .85rem);
   }
-  .hero-watch-instructions { padding-inline: .48rem; }
   .hero-watch-controls button { padding-inline: .55rem; }
 }
+@media (min-width: 701px) and (max-width: 860px), (max-width: 430px) {
+  .hero-watch-wide-label { display: none; }
+  .hero-watch-toggle-label { text-transform: capitalize; }
+}
 @media (max-width: 355px) {
-  .hero-watch-controls { column-gap: 0; }
+  .hero-watch-controls { column-gap: .1rem; padding: .2rem; }
+  .hero-watch-controls button { min-width: 2.5rem; padding-inline: .38rem; }
   .hero-watch-controls .movement-mark { display: none; }
+  .hero-watch-toggle[aria-pressed='true'] .hero-watch-toggle-label { text-decoration: underline; text-underline-offset: .22em; }
 }

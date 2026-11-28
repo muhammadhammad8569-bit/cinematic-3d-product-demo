@@ -8,6 +8,15 @@ type Events = {
 const front = { pitch: .2, yaw: -.41, roll: -.37 }
 const inside = { pitch: .06, yaw: -.17, roll: -.09 }
 const fullTurn = Math.PI * 2
+const nudges = {
+  left: { yaw: -Math.PI / 9, pitch: 0 },
+  right: { yaw: Math.PI / 9, pitch: 0 },
+  up: { yaw: 0, pitch: -.22 },
+  down: { yaw: 0, pitch: .22 },
+}
+
+export type HeroNudge = keyof typeof nudges
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 export function mountHeroWatch(canvas: HTMLCanvasElement, events: Events) {
@@ -100,6 +109,12 @@ export function mountHeroWatch(canvas: HTMLCanvasElement, events: Events) {
     requestPaint()
   }
 
+  function nudge(direction: HeroNudge) {
+    if (lost) return
+    const { yaw, pitch } = nudges[direction]
+    rotate(yaw, pitch)
+  }
+
   function pointerDown(event: PointerEvent) {
     if (lost || dragging || (event.pointerType === 'mouse' && event.button !== 0)) return
     canvas.setPointerCapture?.(event.pointerId)
@@ -124,10 +139,10 @@ export function mountHeroWatch(canvas: HTMLCanvasElement, events: Events) {
   function keyDown(event: KeyboardEvent) {
     if (lost || event.altKey || event.ctrlKey || event.metaKey) return
     switch (event.key) {
-      case 'ArrowLeft': rotate(-.25, 0); break
-      case 'ArrowRight': rotate(.25, 0); break
-      case 'ArrowUp': rotate(0, -.17); break
-      case 'ArrowDown': rotate(0, .17); break
+      case 'ArrowLeft': nudge('left'); break
+      case 'ArrowRight': nudge('right'); break
+      case 'ArrowUp': nudge('up'); break
+      case 'ArrowDown': nudge('down'); break
       case 'Home': reset(); break
       default: return
     }
@@ -206,5 +221,5 @@ export function mountHeroWatch(canvas: HTMLCanvasElement, events: Events) {
     studio.dispose()
   }
 
-  return { setOpen, reset, dispose }
+  return { setOpen, reset, nudge, dispose }
 }

@@ -5,6 +5,7 @@ import '@fontsource-variable/dm-sans/wght.css'
 import App from './App'
 import './styles.css'
 import './three/hero.css'
+import './movement.css'
 import './film/film.css'
 
 const root = document.getElementById('root')
