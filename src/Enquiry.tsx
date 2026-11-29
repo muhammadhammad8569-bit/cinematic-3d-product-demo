@@ -1,147 +1,107 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { editions } from './catalog'
-import type { EditionId } from './catalog'
+import { editions } from './commerce'
+import type { EditionId } from './commerce'
+import { api, formValues, requestMessage } from './service'
+import { track } from './analytics'
 
-export type EnquiryRequest = { edition?: EditionId }
+export type EnquiryKind = 'enquiry' | 'viewing' | 'availability'
+export type EnquiryRequest = { edition?: EditionId; kind?: EnquiryKind }
 
-type EnquiryFields = { name: string; email: string; edition: EditionId | ''; message: string }
-type EnquiryStep = { view: 'edit' | 'review'; fields: EnquiryFields }
-
-function formatDraft({ name, email, edition, message }: EnquiryFields) {
-  const watch = editions.find(({ id }) => id === edition)?.name ?? 'General enquiry'
-  const lines = ['Aura enquiry', '', `Name: ${name.trim()}`, `Email: ${email.trim()}`, `Watch: ${watch}`]
-  if (message.trim()) lines.push('', message.trim())
-  return lines.join('\n')
+const labels = {
+  enquiry: { title: 'Enquire with Aura', intro: 'Tell us about the finish or design detail you’d like to discuss.', submit: 'Send enquiry' },
+  viewing: { title: 'Request a private viewing', intro: 'Share a preferred time and the watch you’d like to see.', submit: 'Request viewing' },
+  availability: { title: 'Availability alerts', intro: 'Register your interest in this finish.', submit: 'Register interest' },
 }
 
-export function Enquiry({ request, onClose }: {
-  request: EnquiryRequest | null
-  onClose: () => void
-}) {
+export function Enquiry({ request, onClose }: { request: EnquiryRequest | null; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const summary = useRef<HTMLHeadingElement>(null)
-  const nameField = useRef<HTMLInputElement>(null)
-  const statusRevision = useRef(0)
-  const [step, setStep] = useState<EnquiryStep | null>(null)
-  const [status, setStatus] = useState('')
-  const draft = step?.view === 'review' ? formatDraft(step.fields) : ''
-
   useEffect(() => {
     if (request && dialog.current && !dialog.current.open) dialog.current.showModal()
   }, [request])
 
-  useEffect(() => {
-    if (step?.view === 'review') summary.current?.focus()
-    if (step?.view === 'edit') nameField.current?.focus()
-  }, [step])
-
-  const close = () => dialog.current?.close()
-
-  function clearStatus() {
-    statusRevision.current++
-    setStatus('')
-  }
-
-  function reset() {
-    setStep(null)
-    clearStatus()
-    onClose()
-  }
-
-  function prepare(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const edition = editions.find(({ id }) => id === form.get('edition'))
-    setStep({
-      view: 'review',
-      fields: {
-        name: String(form.get('name') ?? ''),
-        email: String(form.get('email') ?? ''),
-        edition: edition?.id ?? '',
-        message: String(form.get('message') ?? ''),
-      },
-    })
-    clearStatus()
-  }
-
-  async function copyDraft() {
-    const revision = ++statusRevision.current
-    let message = 'Draft copied.'
-    try {
-      await navigator.clipboard.writeText(draft)
-    } catch {
-      message = 'Select the draft text to copy it, or download a copy.'
-    }
-    if (revision === statusRevision.current) setStatus(message)
-  }
-
-  function downloadDraft() {
-    statusRevision.current++
-    const blob = new Blob([draft + '\n'], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'aura-enquiry.txt'
-    link.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    setStatus('Draft downloaded.')
-  }
-
   return (
-    <dialog ref={dialog} className="enquiry-dialog" aria-labelledby={request ? 'enquiry-title' : undefined} onClose={reset}>
+    <dialog ref={dialog} className="enquiry-dialog" aria-labelledby={request ? 'enquiry-title' : undefined} onClose={onClose}>
       {request && (
         <div className="enquiry-inner">
-          <button type="button" className="close-button" onClick={close} aria-label="Close enquiry">
+          <button type="button" className="close-button" aria-label="Close enquiry" onClick={() => dialog.current?.close()}>
             <span aria-hidden="true" />
           </button>
-          {step?.view === 'review' ? (
-            <>
-              <h2 ref={summary} id="enquiry-title" tabIndex={-1}>Draft ready to share</h2>
-              <p>Copy or download your enquiry to share it.</p>
-              <textarea className="draft-text" aria-label="Your enquiry draft" readOnly value={draft} rows={7} />
-              <div className="dialog-actions">
-                <button className="button button-dark" type="button" onClick={copyDraft}>Copy draft</button>
-                <button className="button button-border" type="button" onClick={downloadDraft}>Download</button>
-                <button className="button button-border" type="button" onClick={() => {
-                  setStep({ view: 'edit', fields: step.fields })
-                  clearStatus()
-                }}>Edit draft</button>
-              </div>
-              <p className="form-status" role="status">{status}</p>
-            </>
-          ) : (
-            <>
-              <h2 id="enquiry-title">Enquire with Aura</h2>
-              <p>Prepare a draft enquiry about a watch or the collection.</p>
-              <form className="enquiry-form" onSubmit={prepare}>
-                <label>
-                  Name
-                  <input ref={nameField} name="name" autoComplete="name" required maxLength={100} pattern=".*\S.*"
-                    defaultValue={step?.fields.name} autoFocus />
-                </label>
-                <label>
-                  Email
-                  <input name="email" type="email" autoComplete="email" required maxLength={254}
-                    defaultValue={step?.fields.email} />
-                </label>
-                <label>
-                  Watch
-                  <select name="edition" defaultValue={step?.fields.edition ?? request.edition ?? ''}>
-                    <option value="">General enquiry</option>
-                    {editions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-                  </select>
-                </label>
-                <label>
-                  Message <span className="optional">(optional)</span>
-                  <textarea name="message" maxLength={1500} rows={3} defaultValue={step?.fields.message} />
-                </label>
-                <button className="button button-dark" type="submit">Prepare enquiry</button>
-              </form>
-            </>
-          )}
+          <RequestForm request={request} close={() => dialog.current?.close()} />
         </div>
       )}
     </dialog>
+  )
+}
+
+function RequestForm({ request, close }: { request: EnquiryRequest; close: () => void }) {
+  const kind = request.kind ?? 'enquiry'
+  const copy = labels[kind]
+  const summary = useRef<HTMLHeadingElement>(null)
+  const [result, setResult] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const attempt = useRef({ fingerprint: '', key: '' })
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const now = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+
+  useEffect(() => { if (result) summary.current?.focus() }, [result])
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const values = { ...formValues(event.currentTarget), timezone }
+    const fingerprint = JSON.stringify(values)
+    if (attempt.current.fingerprint !== fingerprint) attempt.current = { fingerprint, key: crypto.randomUUID() }
+    setBusy(true)
+    setError('')
+    try {
+      const { reference } = await api<{ reference: string }>(`/api/${kind}`, { ...values, requestKey: attempt.current.key })
+      track('generate_lead', { form_type: kind })
+      setResult(reference)
+    } catch (error) {
+      setError(requestMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (result) return (
+    <>
+      <h2 ref={summary} id="enquiry-title" tabIndex={-1}>Request received</h2>
+      <p>{kind === 'viewing' ? 'Your preferred time has been recorded. The viewing is pending confirmation.' : 'Your details have been recorded.'}</p>
+      <p className="request-reference">Reference {result.slice(0, 8).toUpperCase()}</p>
+      <button className="button button-dark" type="button" onClick={close}>Done</button>
+    </>
+  )
+
+  return (
+    <>
+      <h2 id="enquiry-title">{copy.title}</h2>
+      <p>{copy.intro}</p>
+      <form className="enquiry-form" onSubmit={submit} aria-busy={busy}>
+        <label>Name<input name="name" autoComplete="name" required maxLength={100} autoFocus /></label>
+        <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+        <label>Watch<select name="edition" defaultValue={request.edition ?? ''} required={kind === 'availability'}>
+          {kind === 'availability' ? <option value="">Select a watch</option> : <option value="">General enquiry</option>}
+          {editions.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select></label>
+        {kind === 'viewing' && (
+          <>
+            <div className="form-columns">
+              <label>Preferred date<input name="date" type="date" min={today} required /></label>
+              <label>Preferred time<input name="time" type="time" required /></label>
+            </div>
+            <p className="form-detail">Times are shown in {timezone.replaceAll('_', ' ')}.</p>
+          </>
+        )}
+        {kind !== 'availability' && <label>Message <span className="optional">(optional)</span><textarea name="message" maxLength={1500} rows={3} /></label>}
+        <label className="honey-field" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+        <p className="form-detail">We use these details to process your request. <a href="/privacy/">Privacy policy</a></p>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <button className="button button-dark" type="submit" disabled={busy}>{busy ? 'Sending…' : copy.submit}</button>
+      </form>
+    </>
   )
 }

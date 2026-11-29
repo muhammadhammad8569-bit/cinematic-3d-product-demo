@@ -363,10 +363,10 @@ export function buildWatch(initialFinish: WatchFinish, options: { showMovement?:
   group.name = 'Aura watch';
   const material = createMaterials();
   const dial = options.showMovement ? new THREE.Group() : group;
-  const movement = options.showMovement ? buildWatchMovement() : undefined;
-  if (movement) {
+  let movement: ReturnType<typeof buildWatchMovement> | undefined;
+  if (options.showMovement) {
     dial.name = 'Dial assembly';
-    group.add(dial, movement.group);
+    group.add(dial);
     addMesh(dial, disk(1.227, 0.041), material.brushed, 0, 0, 0.152);
   }
   makeBracelet(group, material);
@@ -386,18 +386,24 @@ export function buildWatch(initialFinish: WatchFinish, options: { showMovement?:
   }
 
   function setMovement(open: number, time: number, animate: boolean) {
-    if (!movement) return;
+    if (!options.showMovement) return;
     const amount = THREE.MathUtils.clamp(open, 0, 1);
     const lift = THREE.MathUtils.smoothstep(amount, 0, 0.37);
     const slide = THREE.MathUtils.smoothstep(amount, 0.12, 1);
     dial.position.set(-1.78 * slide, 0.42 * slide, 0.59 * lift + 0.75 * slide);
     dial.rotation.set(0.12 * slide, -0.83 * slide, -0.09 * slide);
-    movement.group.visible = amount > 0.012;
-    if (movement.group.visible) movement.setTime(time, animate);
+    const visible = amount > 0.012;
+    if (visible && !movement) {
+      movement = buildWatchMovement();
+      group.add(movement.group);
+    }
+    if (!movement) return;
+    movement.group.visible = visible;
+    if (visible) movement.setTime(time, animate);
   }
 
   function setFinish(finish: WatchFinish) {
-    const colors = finishes[finish];
+    const colors = finishes[finish as keyof typeof finishes] ?? finishes.solstice;
     material.brushed.color.set(colors.metal);
     material.polished.color.set(colors.polish);
     material.chamfer.color.set(colors.metal);

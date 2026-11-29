@@ -118,7 +118,7 @@ em { font-weight: 400; }
   height: 100%;
   object-fit: cover;
   object-position: 52% 51%;
-  animation: hero-push 1.8s var(--ease) both;
+  animation: hero-push .8s var(--ease) both;
 }
 .hero-shade {
   background: linear-gradient(90deg, #1e080c7a 0%, #20080c1f 36%, transparent 62%);
@@ -150,10 +150,7 @@ em { font-weight: 400; }
   text-wrap: nowrap;
 }
 .hero h1 em { color: #e7ba91; }
-.hero-content > * { animation: hero-rise .95s var(--ease) both; }
-.hero-content > :nth-child(2) { animation-delay: .11s; }
-.hero-content > :nth-child(3) { animation-delay: .2s; }
-.hero-content > :nth-child(4) { animation-delay: .31s; }
+.hero-content > * { animation: hero-text-entry .4s var(--ease) both; }
 .hero-description {
   max-width: 22rem;
   margin-top: 1.65rem;
@@ -227,7 +224,8 @@ em { font-weight: 400; }
   text-transform: uppercase;
 }
 .hero-caption i { width: .2rem; height: .2rem; border-radius: 50%; background: currentColor; }
-@keyframes hero-push { from { transform: scale(1.06); } to { transform: scale(1); } }
+@keyframes hero-push { from { transform: scale(1.025); } to { transform: scale(1); } }
+@keyframes hero-text-entry { from { transform: translateY(.4rem); } to { transform: none; } }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(1.2rem); } to { opacity: 1; transform: none; } }
 .revealed { animation: reveal-up .85s var(--ease) both; }
 @keyframes reveal-up { from { opacity: .35; transform: translateY(1.2rem); } to { opacity: 1; transform: none; } }

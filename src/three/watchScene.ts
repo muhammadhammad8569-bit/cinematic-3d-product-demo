@@ -31,7 +31,8 @@ function createStudio(renderer: THREE.WebGLRenderer, heroLighting = false) {
 
   const generator = new THREE.PMREMGenerator(renderer);
   try {
-    return generator.fromScene(studio, 0.025, 0.1, 20);
+    // The hero only reflects large, soft panels, so a smaller capture keeps the same broad highlights.
+    return generator.fromScene(studio, 0.025, 0.1, 20, { size: heroLighting ? 128 : 256 });
   } finally {
     generator.dispose();
     panels.forEach((panel) => {
@@ -75,6 +76,9 @@ export function createWatchScene(
     const watch = model.group;
     watch.rotation.set(0.12, -0.24, 0);
     scene.add(watch);
+    let renderWidth = 0;
+    let renderHeight = 0;
+    let renderRatio = 0;
 
     function resize() {
       const width = Math.max(1, canvas.clientWidth);
@@ -82,8 +86,12 @@ export function createWatchScene(
       const desktop = width >= 730;
       const deviceRatio = window.devicePixelRatio || 1;
       const pixelBudget = options.showMovement ? 1_150_000 : 1_900_000;
-      renderer.setPixelRatio(Math.min(deviceRatio, desktop ? 1.65 : 1.5, Math.sqrt(pixelBudget / (width * height))));
-      renderer.setSize(width, height, false);
+      const ratio = Math.min(deviceRatio, desktop ? 1.65 : 1.5, Math.sqrt(pixelBudget / (width * height)));
+      if (width === renderWidth && height === renderHeight && ratio === renderRatio) return;
+      renderer.setDrawingBufferSize(width, height, ratio);
+      renderWidth = width;
+      renderHeight = height;
+      renderRatio = ratio;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     }

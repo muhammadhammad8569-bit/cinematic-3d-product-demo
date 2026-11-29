@@ -7,6 +7,7 @@ import './styles.css'
 import './three/hero.css'
 import './movement.css'
 import './film/film.css'
+import './shop.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing Aura root')

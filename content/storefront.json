@@ -1,0 +1,140 @@
+{
+  "brand": {
+    "name": "Aura",
+    "wordmark": "AURA",
+    "line": "A study in time.",
+    "title": "Aura — A Study in Time",
+    "description": "Explore Aura’s three watch designs, inspect their movements in 3D, and arrange a private viewing.",
+    "origin": "https://aura-client-review.tenaciousmatch5.chatgpt.site",
+    "logo": "/assets/aura-icon.png",
+    "colors": {
+      "paper": "#f5f0e8",
+      "night": "#1e090d",
+      "ink": "#2e1819",
+      "ivory": "#f7efe0",
+      "gold": "#d6ae86"
+    },
+    "fonts": {
+      "display": "Instrument Serif",
+      "body": "DM Sans Variable"
+    },
+    "contact": {
+      "email": null,
+      "address": null,
+      "hours": [],
+      "mapUrl": null
+    },
+    "press": [],
+    "quotes": [],
+    "policies": {
+      "warranty": null,
+      "shipping": null,
+      "returns": null
+    }
+  },
+  "store": {
+    "demo": true,
+    "currency": "USD",
+    "maxPerWatch": 5,
+    "shipping": [
+      {
+        "code": "US",
+        "name": "United States",
+        "amount": 2500,
+        "taxBasisPoints": 800
+      },
+      {
+        "code": "GB",
+        "name": "United Kingdom",
+        "amount": 4500,
+        "taxBasisPoints": 2000
+      },
+      {
+        "code": "CA",
+        "name": "Canada",
+        "amount": 3500,
+        "taxBasisPoints": 500
+      }
+    ]
+  },
+  "editions": [
+    {
+      "id": "solstice",
+      "name": "Solstice",
+      "finish": "Champagne",
+      "material": "Champagne dial · Gold tone",
+      "swatch": "#b98c53",
+      "theme": "warm",
+      "image": "/assets/solstice-card.webp",
+      "alt": "Aura Solstice with a champagne dial and gold-tone link bracelet",
+      "description": "A softly brushed dial meets a bright, polished rim. Warm gold tones travel from the face of the watch into the tapered bracelet.",
+      "details": [
+        "Champagne sunburst",
+        "Polished gold tone",
+        "Tapered three-link"
+      ],
+      "price": 185000,
+      "caseSize": "40 mm",
+      "diameter": 40,
+      "thickness": "11.4 mm",
+      "movement": "Mechanical concept",
+      "strap": "Integrated three-link bracelet",
+      "water": null,
+      "available": true,
+      "reviews": [],
+      "complement": "nocturne"
+    },
+    {
+      "id": "nocturne",
+      "name": "Nocturne",
+      "finish": "Onyx",
+      "material": "Onyx dial · Silver tone",
+      "swatch": "#393638",
+      "theme": "cool",
+      "image": "/assets/nocturne-card.webp",
+      "alt": "Aura Nocturne with an onyx dial and silver-tone link bracelet",
+      "description": "A deep onyx dial gives the applied markers a crisp outline. The cool, silver-tone bracelet catches the light at each polished centre link.",
+      "details": [
+        "Onyx sunburst",
+        "Polished silver tone",
+        "Tapered three-link"
+      ],
+      "price": 185000,
+      "caseSize": "40 mm",
+      "diameter": 40,
+      "thickness": "11.4 mm",
+      "movement": "Mechanical concept",
+      "strap": "Integrated three-link bracelet",
+      "water": null,
+      "available": true,
+      "reviews": [],
+      "complement": "meridian"
+    },
+    {
+      "id": "meridian",
+      "name": "Meridian",
+      "finish": "Oxblood",
+      "material": "Oxblood dial · Rose-gold tone",
+      "swatch": "#6d303a",
+      "theme": "rose",
+      "image": "/assets/meridian-card.webp",
+      "alt": "Aura Meridian with an oxblood dial and rose-gold-tone link bracelet",
+      "description": "Oxblood deepens towards the edge of the dial, framed by a warm rose-gold tone. Brushed surfaces soften the light between polished edges.",
+      "details": [
+        "Oxblood sunburst",
+        "Polished rose-gold tone",
+        "Tapered three-link"
+      ],
+      "price": 198000,
+      "caseSize": "40 mm",
+      "diameter": 40,
+      "thickness": "11.4 mm",
+      "movement": "Mechanical concept",
+      "strap": "Integrated three-link bracelet",
+      "water": null,
+      "available": true,
+      "reviews": [],
+      "complement": "solstice"
+    }
+  ]
+}

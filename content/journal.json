@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "what-moves-the-hands",
+    "title": "What moves the hands",
+    "description": "Follow the energy from the mainspring to the hands of a mechanical watch.",
+    "image": "/assets/craft.webp",
+    "alt": "A close-up study of the gears and bridges in a watch movement",
+    "body": [
+      "The first thing you see on a watch is often the last thing the mechanism turns. A hand traces a circle above the dial while a succession of smaller wheels passes energy from a wound spring through the movement.",
+      "The wheel train does more than pass that energy along. Its ratios divide motion into the different speeds needed for the hour, minute, and seconds hands. A balance wheel and hairspring help regulate the release of energy through the escapement.",
+      "The Solstice movement study isolates those parts so you can see where the jobs differ. Look for the small red bearings where the shafts of the wheels turn. Their size gives a sense of the scale on which a watch operates."
+    ]
+  },
+  {
+    "slug": "a-dial-in-changing-light",
+    "title": "A dial in changing light",
+    "description": "Why a sunburst dial looks different each time you turn your wrist.",
+    "image": "/assets/solstice-hero.webp",
+    "alt": "A champagne Solstice dial catching warm light against oxblood stone",
+    "body": [
+      "A champagne dial can look almost silver in a window and amber under a lamp. A sunburst finish adds another variable. Fine lines radiate from the center and reflect light in different directions as you turn the watch.",
+      "A polished rim collects the light differently. Its uninterrupted surface can carry a sharp highlight around the dial, giving the brushed surface a clear boundary. The contrast makes both finishes easier to see.",
+      "In the Aura collection, turn Champagne, Onyx, and Oxblood in the 3D studio. Compare the way the highlight moves across the face, then follow it along the bracelet."
+    ]
+  },
+  {
+    "slug": "the-art-of-watch-fit",
+    "title": "The art of watch fit",
+    "description": "Three measurements that help you choose a watch you will wear comfortably.",
+    "image": "/assets/nocturne-card.webp",
+    "alt": "The Nocturne watch showing its dial, case, and integrated bracelet",
+    "body": [
+      "Begin with the wrist where you plan to wear the watch. Wrap a soft measuring tape around it without pulling tight. A strip of paper marked at the overlap works too.",
+      "Case diameter is only one clue. The length from lug to lug helps explain how much of your wrist the watch occupies. Bracelet shape also matters. A bracelet that curves close to the case will sit differently from one with rigid end links.",
+      "Judge comfort in motion. A watch that feels right when your wrist is still should also let you bend it comfortably. A private viewing is a chance to compare those details before making a decision."
+    ]
+  }
+]

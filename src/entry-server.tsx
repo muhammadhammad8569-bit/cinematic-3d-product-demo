@@ -2,7 +2,8 @@ import { PassThrough } from 'node:stream'
 import { renderToPipeableStream } from 'react-dom/server'
 import App from './App'
 
-export { paths, pageMetadata } from './catalog'
+export { paths, pageMetadata, structuredData } from './catalog'
+export { brand } from './commerce'
 
 export function render(path: string) {
   return new Promise<string>((resolve, reject) => {

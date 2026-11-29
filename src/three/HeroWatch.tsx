@@ -19,15 +19,40 @@ export default function HeroWatch() {
     const node = canvas.current
     if (!node) return
     let alive = true
+    let idle: number | undefined
 
-    import('./heroScene').then(({ mountHeroWatch }) => {
-      if (alive) control.current = mountHeroWatch(node, { onState: setState, onDrag: setDragging })
-    }).catch(() => {
-      if (alive) setState('unavailable')
-    })
+    const poster = node.closest('.hero')?.querySelector<HTMLImageElement>('.hero-media img')
+
+    async function load() {
+      try {
+        await poster?.decode?.().catch(() => {})
+        if (!alive) return
+        const { mountHeroWatch } = await import('./heroScene')
+        if (!alive) return
+
+        function mount() {
+          if (!alive || !node) return
+          try {
+            control.current = mountHeroWatch(node, { onState: setState, onDrag: setDragging })
+          } catch {
+            setState('unavailable')
+          }
+        }
+
+        if (typeof window.requestIdleCallback === 'function') {
+          idle = window.requestIdleCallback(mount, { timeout: 180 })
+        } else {
+          mount()
+        }
+      } catch {
+        if (alive) setState('unavailable')
+      }
+    }
+    void load()
 
     return () => {
       alive = false
+      if (idle !== undefined) window.cancelIdleCallback?.(idle)
       control.current?.dispose()
       control.current = null
     }

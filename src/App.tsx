@@ -3,17 +3,21 @@ import type { ReactNode } from 'react'
 import { editions, getRoute, watchPath } from './catalog'
 import type { Edition, EditionId, Route } from './catalog'
 import { Enquiry } from './Enquiry'
-import type { EnquiryRequest } from './Enquiry'
+import type { EnquiryKind, EnquiryRequest } from './Enquiry'
+import { brand, money, store } from './commerce'
+import { BagButton, BuyButton, Checkout, OrderPage, SaveButton, ShopProvider, TrackProduct, Wishlist } from './Shop'
+import { InfoPage, JournalArticle, ProductDetails } from './ContentPages'
+import { Consent } from './Consent'
 import HeroWatch from './three/HeroWatch'
 import MovementStory from './MovementStory'
 
 const WatchViewer = lazy(() => import('./three/WatchViewer'))
 const Film = lazy(() => import('./film/Film'))
 
-type OpenEnquiry = (edition?: EditionId) => void
+type OpenEnquiry = (edition?: EditionId, kind?: EnquiryKind) => void
 
 function Wordmark() {
-  return <a className="wordmark" href="/" aria-label="Aura home">AURA</a>
+  return <a className="wordmark" href="/" aria-label={`${brand.name} home`}>{brand.wordmark}</a>
 }
 
 function PlayMark() {
@@ -38,8 +42,10 @@ function Header({ route, openEnquiry }: { route: Route; openEnquiry: OpenEnquiry
           <a href="/#collection">Collection</a>
           <a href="/#craft">Movement</a>
           <a href="/film/" aria-current={route.kind === 'film' ? 'page' : undefined}>Film</a>
+          <a href="/journal/">Journal</a>
         </nav>
         <div className="header-actions">
+          <BagButton />
           <button type="button" className="header-enquiry"
             onClick={() => openEnquiry(route.kind === 'watch' ? route.edition.id : undefined)}>Enquire</button>
           <button ref={menuButton} type="button" className="menu-toggle" aria-label={expanded ? 'Close menu' : 'Open menu'}
@@ -52,6 +58,9 @@ function Header({ route, openEnquiry }: { route: Route; openEnquiry: OpenEnquiry
         <a href="/#collection" onClick={() => setExpanded(false)}>Collection</a>
         <a href="/#craft" onClick={() => setExpanded(false)}>Movement</a>
         <a href="/film/" aria-current={route.kind === 'film' ? 'page' : undefined}>Film</a>
+        <a href="/journal/">Journal</a>
+        <a href="/wishlist/">Wishlist</a>
+        <a href="/contact/">Contact</a>
       </nav>
     </header>
   )
@@ -67,17 +76,27 @@ function Footer({ openEnquiry }: { openEnquiry: OpenEnquiry }) {
       <div className="frame footer-main">
         <div>
           <Wordmark />
-          <p>A study in time.</p>
+          <p>{brand.line}</p>
         </div>
         <nav aria-label="Footer navigation">
           <a href="/#collection">Collection</a>
           <a href="/#studio">3D studio</a>
           <a href="/#craft">Movement</a>
           <a href="/film/">Film</a>
+          <a href="/about/">About</a>
+          <a href="/journal/">Journal</a>
+          <a href="/faq/">FAQ</a>
+          <a href="/contact/">Contact</a>
+          <a href="/wishlist/">Wishlist</a>
+          <a href="/shipping-returns/">Shipping and returns</a>
+          <a href="/warranty/">Warranty</a>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+          <button type="button" onClick={() => window.dispatchEvent(new Event('aura:privacy'))}>Privacy preferences</button>
           <button type="button" onClick={() => openEnquiry()}>Enquire</button>
         </nav>
       </div>
-      <div className="frame footer-note">Aura Horology <span aria-hidden="true">·</span> Concept showroom</div>
+      <div className="frame footer-note">{brand.name} Horology{store.demo && <> <span aria-hidden="true">·</span> Review storefront</>}</div>
     </footer>
   )
 }
@@ -103,13 +122,10 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
 function Hero() {
   return (
     <section className="hero" id="live-watch" aria-labelledby="hero-title">
-      <picture className="hero-plate" aria-hidden="true">
-        <source media="(max-width: 700px)" srcSet="/assets/solstice-stage-mobile.webp" />
-        <img src="/assets/solstice-stage.webp" width="1672" height="941" loading="lazy" decoding="async" alt="" />
-      </picture>
+      <div className="hero-plate" aria-hidden="true" />
       <picture className="hero-media">
-        <source media="(max-width: 700px)" srcSet="/assets/solstice-hero-mobile.webp" />
-        <img src="/assets/solstice-hero.webp" width="1672" height="941" fetchPriority="high" decoding="async" alt="" />
+        <source media="(max-width: 700px)" srcSet="/assets/solstice-hero-mobile.webp" width="640" height="651" />
+        <img src="/assets/solstice-hero.webp" width="1280" height="720" fetchPriority="high" decoding="async" alt="" />
       </picture>
       <div className="hero-shade" />
       <HeroWatch />
@@ -211,8 +227,8 @@ function Close({ openEnquiry }: { openEnquiry: OpenEnquiry }) {
         <Reveal>
           <SectionMark />
           <h2 id="closing-title">Find your Aura.</h2>
-          <p>Prepare a draft about the finish or design detail you’d like to discuss.</p>
-          <button className="button button-ivory" type="button" onClick={() => openEnquiry()}>Prepare an enquiry</button>
+          <p>Take time to compare the finishes and explore the movement with the showroom.</p>
+          <button className="button button-ivory" type="button" onClick={() => openEnquiry(undefined, 'viewing')}>Request a private viewing</button>
         </Reveal>
       </div>
     </section>
@@ -232,10 +248,9 @@ function Home({ openEnquiry }: { openEnquiry: OpenEnquiry }) {
 }
 
 function WatchPage({ edition, openEnquiry }: { edition: Edition; openEnquiry: OpenEnquiry }) {
-  const labels = ['Dial', 'Case finish', 'Bracelet']
-
   return (
     <>
+      <TrackProduct edition={edition} />
       <section className="watch-detail section-paper" aria-labelledby="watch-title">
         <div className="frame">
           <a className="breadcrumb" href="/#collection">The collection</a>
@@ -247,6 +262,7 @@ function WatchPage({ edition, openEnquiry }: { edition: Edition; openEnquiry: Op
               <p className="eyebrow"><span />{edition.finish}</p>
               <h1 id="watch-title">{edition.name}</h1>
               <p className="detail-description">{edition.description}</p>
+              <p className="detail-price">{money(edition.price)} {store.demo && <span>Demo price</span>}</p>
               <div className="detail-swatches">
                 <p>Explore the finishes</p>
                 <div>
@@ -257,20 +273,23 @@ function WatchPage({ edition, openEnquiry }: { edition: Edition; openEnquiry: Op
                   ))}
                 </div>
               </div>
-              <dl className="detail-specs">
-                {edition.details.map((detail, index) => (
-                  <div key={detail}><dt>{labels[index]}</dt><dd>{detail}</dd></div>
-                ))}
-              </dl>
-              <div className="detail-actions">
-                <button className="button button-dark" type="button" onClick={() => openEnquiry(edition.id)}>Enquire about {edition.name}</button>
-                <a className="text-link" href="#studio">Visit the 3D studio</a>
+              <div className="detail-actions shop-product-actions">
+                <BuyButton edition={edition} />
+                <SaveButton edition={edition} />
+                <button className="link-button" type="button" onClick={() => openEnquiry(edition.id, 'availability')}>Notify me when available</button>
+                <button className="link-button" type="button" onClick={() => openEnquiry(edition.id, 'enquiry')}>Enquire about {edition.name}</button>
               </div>
             </div>
           </div>
         </div>
       </section>
+      <ProductDetails edition={edition} />
       <Studio edition={edition} fixedFinish />
+      <div className="mobile-buy" aria-label={`Purchase ${edition.name}`}>
+        <span>{edition.name} <strong>{money(edition.price)}</strong></span>
+        <BuyButton edition={edition} />
+        <button className="button button-border" type="button" onClick={() => openEnquiry(edition.id)}>Enquire</button>
+      </div>
       <section className="related section-paper" aria-labelledby="related-title">
         <div className="frame">
           <h2 id="related-title">Other finishes</h2>
@@ -287,10 +306,10 @@ function NotFound() {
   return <section className="frame not-found"><h1>Page unavailable</h1><a className="text-link" href="/">Return to Aura</a></section>
 }
 
-export default function App({ path }: { path: string }) {
+function Showroom({ path }: { path: string }) {
   const route = getRoute(path)
   const [request, setRequest] = useState<EnquiryRequest | null>(null)
-  const openEnquiry: OpenEnquiry = edition => setRequest({ edition })
+  const openEnquiry: OpenEnquiry = (edition, kind) => setRequest({ edition, kind })
 
   return (
     <>
@@ -304,10 +323,19 @@ export default function App({ path }: { path: string }) {
             <Film recordedFilm="/assets/aura-film.mp4" />
           </Suspense>
         )}
+        {route.kind === 'article' && <JournalArticle slug={route.slug} />}
+        {route.kind === 'info' && (route.page === 'checkout' ? <Checkout /> :
+          route.page === 'order' ? <OrderPage /> : route.page === 'wishlist' ? <Wishlist /> :
+          <InfoPage id={route.page} openEnquiry={openEnquiry} />)}
         {route.kind === 'not-found' && <NotFound />}
       </main>
       <Footer openEnquiry={openEnquiry} />
       <Enquiry request={request} onClose={() => setRequest(null)} />
+      <Consent />
     </>
   )
+}
+
+export default function App({ path }: { path: string }) {
+  return <ShopProvider><Showroom path={path} /></ShopProvider>
 }

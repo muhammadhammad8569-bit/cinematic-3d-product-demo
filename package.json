@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "check": "tsc --noEmit",
-    "build": "npm run check && vite build && vite build --ssr src/entry-server.tsx --outDir work/prerender && node scripts/prerender.mjs",
-    "preview": "vite preview --host 0.0.0.0"
+    "build": "npm run check && vite build && vite build --ssr src/entry-server.tsx --outDir work/prerender && node --env-file-if-exists=.env scripts/prerender.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "build:sites": "npm run build && node scripts/pack-sites.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.8",

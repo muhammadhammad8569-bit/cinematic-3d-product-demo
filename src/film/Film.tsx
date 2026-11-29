@@ -1,3 +1,4 @@
+import { track } from '../analytics'
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createWatchScene, type WatchFinish } from '../three/watchScene';
 import { canRecordFilm, recordFilm, type FilmRecorder } from './recording';
@@ -158,6 +159,7 @@ export default function Film({ recordedFilm }: FilmProps) {
     }
 
     function startPlayback() {
+      track('play_film')
       if (running) return;
       running = true;
       lastFrameTime = null;
@@ -350,7 +352,7 @@ export default function Film({ recordedFilm }: FilmProps) {
         <div className="aura-film__fallback">
           {recordedFilm ? (
             <>
-              <video className="aura-film__video" src={recordedFilm} poster={heroPoster} aria-label="A Study in Time" controls playsInline preload="none" />
+              <video className="aura-film__video" src={recordedFilm} poster={heroPoster} aria-label="A Study in Time" controls playsInline preload="none" onPlay={() => track('play_film')} />
               <div className="aura-film__fallback-actions">
                 <a className="aura-film__record" href={recordedFilm} download>Download MP4</a>
                 <a className="aura-film__collection" href="/#collection">Explore the collection</a>
